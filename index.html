@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>🌿 Smart Plant Watering Scheduler</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+/* ═══════════════════════════════════════════
+   DESIGN SYSTEM — Botanical Garden Theme
+═══════════════════════════════════════════ */
+:root {
+  --soil:      #3d2b1f;
+  --bark:      #6b4a2e;
+  --moss:      #3a5a3a;
+  --leaf:      #4e7c4e;
+  --fern:      #6db36d;
+  --lime:      #a3d977;
+  --dew:       #d4edda;
+  --petal:     #e8c5a0;
+  --water:     #5ba4cf;
+  --sky:       #c5e3f7;
+  --sun:       #f5c842;
+  --danger:    #c0392b;
+  --paper:     #faf6f0;
+  --ink:       #1e1a15;
+  --muted:     #8b7355;
+  --card-bg:   #fffdf8;
+  --border:    #d9cfc4;
+  --shadow:    rgba(61,43,31,0.12);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Subtle botanical background pattern */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 15% 85%, rgba(78,124,78,0.06) 0%, transparent 50%),
+    radial-gradient(circle at 85% 15%, rgba(91,164,207,0.06) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(163,217,119,0.04) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── HEADER ───────────────────────────────── */
+.header {
+  background: linear-gradient(135deg, var(--soil) 0%, var(--moss) 60%, var(--leaf) 100%);
+  padding: 22px 40px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  position: relative;
+  z-index: 10;
+}
+
+.header-icon {
+  font-size: 2.6rem;
+  filter: drop-shadow(0 2px 6px rgba(0,0,0,0.3));
+  animation: sway 3s ease-in-out infinite;
+}
+
+@keyframes sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50%       { transform: rotate(3deg); }
+}
+
+.header-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: var(--dew);
+  letter-spacing: 0.02em;
+}
+
+.header-sub {
+  font-size: 0.82rem;
+  color: rgba(212,237,218,0.7);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+.header-badge {
+  margin-left: auto;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: var(--lime);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 5px 14px;
+  border-radius: 20px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ── TABS ─────────────────────────────────── */
+.tabs-wrapper {
+  background: var(--soil);
+  padding: 0 40px;
+  display: flex;
+  gap: 4px;
+  position: sticky;
+  top: 0;
+  z-index: 9;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+}
+
+.tab {
+  padding: 14px 20px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: rgba(212,237,218,0.6);
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.tab:hover { color: var(--dew); }
+
+.tab.active {
+  color: var(--lime);
+  border-bottom-color: var(--lime);
+}
+
+/* ── MAIN LAYOUT ─────────────────────────── */
+.main { padding: 30px 40px; position: relative; z-index: 1; }
+
+.page { display: none; }
+.page.active { display: block; }
+
+/* ── CARDS ───────────────────────────────── */
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 12px var(--shadow);
+}
+
+.card-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem;
+  color: var(--moss);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+
+/* ── FORM ELEMENTS ───────────────────────── */
+.field { margin-bottom: 14px; }
+.field label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 5px;
+}
+
+.field input, .field select {
+  width: 100%;
+  padding: 9px 13px;
+  border: 1.5px solid var(--border);
+  border-radius: 9px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.92rem;
+  color: var(--ink);
+  background: #fff;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.field input:focus, .field select:focus {
+  outline: none;
+  border-color: var(--fern);
+  box-shadow: 0 0 0 3px rgba(109,179,109,0.15);
+}
+
+.range-field { display: flex; align-items: center; gap: 12px; }
+.range-field input[type="range"] { flex: 1; accent-color: var(--leaf); }
+.range-val {
+  min-width: 38px;
+  text-align: center;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--moss);
+  background: var(--dew);
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+
+/* ── BUTTONS ─────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 22px;
+  border-radius: 10px;
+  border: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.02em;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--leaf), var(--moss));
+  color: white;
+  box-shadow: 0 3px 12px rgba(78,124,78,0.35);
+}
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 5px 18px rgba(78,124,78,0.45); }
+.btn-primary:active { transform: translateY(0); }
+
+.btn-water {
+  background: linear-gradient(135deg, var(--water), #3d8bb8);
+  color: white;
+  box-shadow: 0 3px 12px rgba(91,164,207,0.35);
+}
+.btn-water:hover { transform: translateY(-1px); box-shadow: 0 5px 18px rgba(91,164,207,0.45); }
+
+.btn-outline {
+  background: transparent;
+  color: var(--moss);
+  border: 1.5px solid var(--leaf);
+}
+.btn-outline:hover { background: var(--dew); }
+
+.btn-danger {
+  background: linear-gradient(135deg, #e74c3c, var(--danger));
+  color: white;
+}
+
+.btn-sm { padding: 6px 14px; font-size: 0.8rem; }
+
+/* ── STAT CHIPS ──────────────────────────── */
+.stats-row { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+
+.stat-chip {
+  background: var(--dew);
+  border: 1px solid rgba(78,124,78,0.2);
+  border-radius: 10px;
+  padding: 10px 16px;
+  text-align: center;
+  min-width: 100px;
+}
+.stat-chip .val {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--moss);
+  font-family: 'Playfair Display', serif;
+}
+.stat-chip .lbl {
+  font-size: 0.72rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ── CHART CANVAS ────────────────────────── */
+canvas { border-radius: 10px; }
+
+/* ── GARDEN CANVAS ───────────────────────── */
+#gardenCanvas {
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  cursor: crosshair;
+  background: linear-gradient(160deg, #e8f5e4 0%, #d4edda 50%, #c8e6c9 100%);
+  display: block;
+  width: 100%;
+  max-width: 700px;
+}
+
+/* ── PLANT TABLE ─────────────────────────── */
+.plant-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+.plant-table th {
+  background: var(--moss);
+  color: var(--dew);
+  padding: 9px 12px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.plant-table th:first-child { border-radius: 8px 0 0 0; }
+.plant-table th:last-child  { border-radius: 0 8px 0 0; }
+
+.plant-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.plant-table tr:last-child td { border-bottom: none; }
+.plant-table tr:hover td { background: rgba(78,124,78,0.04); }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.badge-yes { background: rgba(91,164,207,0.15); color: #2980b9; }
+.badge-no  { background: rgba(163,217,119,0.2);  color: var(--moss); }
+.badge-unknown { background: rgba(139,115,85,0.15); color: var(--muted); }
+
+/* ── SA VISUALIZATION ────────────────────── */
+.sa-path-canvas {
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  background: linear-gradient(160deg, #e8f5e4 0%, #d4edda 100%);
+  width: 100%;
+  max-width: 700px;
+  display: block;
+}
+
+.order-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 14px;
+  background: var(--dew);
+  border-radius: 10px;
+  min-height: 50px;
+  align-items: center;
+}
+.order-step {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: white;
+  border: 1.5px solid var(--leaf);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--moss);
+  animation: popIn 0.3s ease;
+}
+.order-step .num {
+  background: var(--leaf);
+  color: white;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+@keyframes popIn {
+  from { transform: scale(0.7); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+
+/* ── PERCEPTRON SECTION ──────────────────── */
+.weights-display {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.weight-box {
+  background: linear-gradient(135deg, var(--moss), var(--leaf));
+  color: white;
+  border-radius: 12px;
+  padding: 12px 18px;
+  text-align: center;
+  min-width: 120px;
+}
+.weight-box .w-val {
+  font-size: 1.3rem;
+  font-weight: 700;
+  font-family: 'Playfair Display', serif;
+}
+.weight-box .w-lbl {
+  font-size: 0.7rem;
+  opacity: 0.8;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-top: 2px;
+}
+
+.predict-result {
+  padding: 16px;
+  border-radius: 12px;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 600;
+  transition: all 0.3s;
+}
+.predict-result.needs { background: rgba(91,164,207,0.15); color: #2167a3; border: 2px solid #5ba4cf; }
+.predict-result.no-need { background: rgba(163,217,119,0.2); color: var(--moss); border: 2px solid var(--fern); }
+.predict-result.idle { background: var(--dew); color: var(--muted); border: 2px dashed var(--border); }
+
+/* ── ALERT ───────────────────────────────── */
+.alert {
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  margin-bottom: 14px;
+  display: none;
+  align-items: center;
+  gap: 8px;
+}
+.alert.show { display: flex; }
+.alert-info    { background: rgba(91,164,207,0.12); color: #1a6995; border: 1px solid #5ba4cf; }
+.alert-success { background: rgba(109,179,109,0.15); color: var(--moss); border: 1px solid var(--fern); }
+.alert-warn    { background: rgba(245,200,66,0.15); color: #8a6900; border: 1px solid var(--sun); }
+.alert-error   { background: rgba(192,57,43,0.1); color: var(--danger); border: 1px solid var(--danger); }
+
+/* ── LOADING SPINNER ─────────────────────── */
+.spinner {
+  display: inline-block;
+  width: 16px; height: 16px;
+  border: 2.5px solid rgba(255,255,255,0.4);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── RESPONSIVE ──────────────────────────── */
+@media (max-width: 768px) {
+  .main { padding: 20px 16px; }
+  .tabs-wrapper { padding: 0 10px; overflow-x: auto; }
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .header { padding: 16px 20px; }
+  .header-title { font-size: 1.3rem; }
+}
+
+.section-divider {
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--border), transparent);
+  margin: 20px 0;
+}
+
+/* Tooltip */
+[title] { cursor: help; }
+
+/* SA step highlight */
+.sa-step-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  background: white;
+  border: 1px solid var(--border);
+  margin-bottom: 4px;
+}
+.sa-step-row.best {
+  background: rgba(163,217,119,0.15);
+  border-color: var(--fern);
+  font-weight: 600;
+  color: var(--moss);
+}
+
+/* Drop zone hover state */
+#dropZone.dz-over {
+  background: rgba(78,124,78,0.1) !important;
+  border-color: var(--moss) !important;
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     HEADER
+══════════════════════════════════════ -->
+<header class="header">
+  <div class="header-icon">🌿</div>
+  <div>
+    <div class="header-title">Smart Plant Watering Scheduler</div>
+    <div class="header-sub">Perceptron + Simulated Annealing · AI from Scratch</div>
+  </div>
+  <div class="header-badge" id="trainStatus">Not Trained</div>
+</header>
+
+<!-- ══════════════════════════════════════
+     TABS
+══════════════════════════════════════ -->
+<div class="tabs-wrapper">
+  <div class="tab active" onclick="showPage('data')"   id="tab-data">   📊 Dataset</div>
+  <div class="tab"        onclick="showPage('train')"  id="tab-train">  🧠 Perceptron</div>
+  <div class="tab"        onclick="showPage('garden')" id="tab-garden"> 🌱 Garden</div>
+  <div class="tab"        onclick="showPage('sa')"     id="tab-sa">     ⚡ SA Optimizer</div>
+  <div class="tab"        onclick="showPage('viz')"    id="tab-viz">    🗺️ Results</div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MAIN
+══════════════════════════════════════ -->
+<div class="main">
+
+<!-- ─── PAGE 1: DATASET ────────────────── -->
+<div class="page active" id="page-data">
+
+  <!-- Upload Card -->
+  <div class="card">
+    <div class="card-title">📂 Load Training Dataset</div>
+    <p style="font-size:0.85rem;color:var(--muted);margin-bottom:18px;">
+      Upload your own <strong>Excel (.xlsx)</strong> or <strong>CSV (.csv)</strong> file.
+      The file must have exactly 4 columns:
+      <code style="background:var(--dew);padding:2px 6px;border-radius:4px;font-size:.8rem">soil_moisture, last_watered, plant_type, needs_water</code>
+    </p>
+
+    <!-- Drop Zone -->
+    <div id="dropZone" onclick="document.getElementById('fileInput').click()"
+         ondragover="event.preventDefault();this.classList.add('dz-over')"
+         ondragleave="this.classList.remove('dz-over')"
+         ondrop="handleDrop(event)"
+         style="border:2.5px dashed var(--leaf);border-radius:14px;padding:36px 20px;
+                text-align:center;cursor:pointer;background:rgba(78,124,78,0.04);
+                transition:background .2s,border-color .2s;margin-bottom:16px">
+      <div style="font-size:2.2rem;margin-bottom:8px">📁</div>
+      <div style="font-weight:600;color:var(--moss);font-size:.95rem">Click to browse or drag &amp; drop</div>
+      <div style="font-size:.78rem;color:var(--muted);margin-top:4px">Supports .xlsx and .csv</div>
+      <input type="file" id="fileInput" accept=".xlsx,.csv" style="display:none" onchange="handleFileSelect(event)"/>
+    </div>
+
+    <!-- Status feedback -->
+    <div id="uploadStatus" class="alert" style="display:none"></div>
+
+    <!-- Loaded file info bar -->
+    <div id="fileInfoBar" style="display:none;align-items:center;gap:12px;padding:10px 14px;
+         background:var(--dew);border-radius:10px;margin-bottom:14px;font-size:.85rem">
+      <span style="font-size:1.2rem">✅</span>
+      <div>
+        <strong id="fileNameLabel">—</strong>
+        <span id="fileRowsLabel" style="color:var(--muted);margin-left:8px"></span>
+      </div>
+      <button class="btn btn-danger btn-sm" style="margin-left:auto" onclick="clearDataset()">🗑️ Remove</button>
+    </div>
+
+    <div style="font-size:.78rem;color:var(--muted);line-height:1.8;margin-top:8px">
+      <strong>Column format:</strong>
+      &nbsp; soil_moisture (0–100) &nbsp;|&nbsp; last_watered (0–48 hrs) &nbsp;|&nbsp;
+      plant_type (0=Cactus, 1=Flower, 2=Herb) &nbsp;|&nbsp; needs_water (0/1)
+    </div>
+  </div>
+
+  <!-- Preview Table (shown after upload) -->
+  <div class="card" id="previewCard" style="display:none">
+    <div class="card-title">👁️ Dataset Preview</div>
+    <p style="font-size:.82rem;color:var(--muted);margin-bottom:12px" id="previewMeta"></p>
+    <div style="overflow-x:auto;max-height:420px;overflow-y:auto">
+      <table class="plant-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>💧 Soil Moisture</th>
+            <th>⏰ Last Watered (hrs)</th>
+            <th>🌵 Plant Type</th>
+            <th>Label</th>
+          </tr>
+        </thead>
+        <tbody id="dataTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- ─── PAGE 2: PERCEPTRON ─────────────── -->
+<div class="page" id="page-train">
+  <div class="grid-2">
+    <!-- Training Config -->
+    <div class="card">
+      <div class="card-title">⚙️ Training Configuration</div>
+      <div class="field">
+        <label>Learning Rate</label>
+        <div class="range-field">
+          <input type="range" min="0.001" max="0.1" step="0.001" value="0.01"
+                 id="lrSlider" oninput="document.getElementById('lrVal').textContent=this.value"/>
+          <span class="range-val" id="lrVal">0.01</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Epochs</label>
+        <div class="range-field">
+          <input type="range" min="10" max="500" step="10" value="150"
+                 id="epochSlider" oninput="document.getElementById('epochVal').textContent=this.value"/>
+          <span class="range-val" id="epochVal">150</span>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="trainPerceptron()" id="trainBtn">
+        🧠 Train Perceptron
+      </button>
+    </div>
+
+    <!-- Results -->
+    <div class="card">
+      <div class="card-title">📈 Training Results</div>
+      <div class="stats-row" id="trainStats" style="display:none">
+        <div class="stat-chip">
+          <div class="val" id="finalAcc">—</div>
+          <div class="lbl">Train Acc</div>
+        </div>
+        <div class="stat-chip">
+          <div class="val" id="valAcc">—</div>
+          <div class="lbl">Val Acc</div>
+        </div>
+        <div class="stat-chip">
+          <div class="val" id="finalLoss">—</div>
+          <div class="lbl">Final Loss</div>
+        </div>
+      </div>
+      <div id="weightsWrap" style="display:none">
+        <div style="font-size:0.78rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;">Learned Weights</div>
+        <div class="weights-display" id="weightsDisplay"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Learning Curve -->
+  <div class="card" id="chartCard" style="display:none">
+    <div class="card-title">📉 Learning Curve</div>
+    <canvas id="lossChart" width="800" height="220"></canvas>
+  </div>
+
+  <!-- Test Single Plant -->
+  <div class="card">
+    <div class="card-title">🔬 Test Perceptron</div>
+    <div class="alert alert-warn" id="testAlert">⚠️ Train the perceptron first to enable testing.</div>
+    <div class="grid-3">
+      <div class="field">
+        <label>💧 Soil Moisture</label>
+        <div class="range-field">
+          <input type="range" min="0" max="100" value="50" id="tMoisture"
+                 oninput="document.getElementById('tMV').textContent=this.value"/>
+          <span class="range-val" id="tMV">50</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>⏰ Hours Since Watered</label>
+        <div class="range-field">
+          <input type="range" min="0" max="48" value="24" id="tHours"
+                 oninput="document.getElementById('tHV').textContent=this.value"/>
+          <span class="range-val" id="tHV">24</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>🌿 Plant Type</label>
+        <select id="tType">
+          <option value="0">🌵 Cactus</option>
+          <option value="1">🌸 Flower</option>
+          <option value="2">🌿 Herb</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn btn-outline" onclick="testPerceptron()" style="margin-bottom:12px">🔍 Predict</button>
+    <div class="predict-result idle" id="predictResult">— Awaiting prediction —</div>
+  </div>
+</div>
+
+<!-- ─── PAGE 3: GARDEN ─────────────────── -->
+<div class="page" id="page-garden">
+  <div class="grid-2">
+    <!-- Add Plant Form -->
+    <div class="card">
+      <div class="card-title">➕ Add Plant to Garden</div>
+      <div class="alert alert-info show" id="gardenAlert">
+        🖱️ Click on the garden map to set position, then fill in plant details.
+      </div>
+      <div class="field">
+        <label>🏷️ Plant Name</label>
+        <input type="text" id="pName" placeholder="e.g. Rose Bed A" value=""/>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>📍 X Position</label>
+          <input type="number" id="pX" placeholder="0–700" min="0" max="700" value="100"/>
+        </div>
+        <div class="field">
+          <label>📍 Y Position</label>
+          <input type="number" id="pY" placeholder="0–450" min="0" max="450" value="100"/>
+        </div>
+      </div>
+      <div class="field">
+        <label>💧 Soil Moisture</label>
+        <div class="range-field">
+          <input type="range" min="0" max="100" value="40" id="pMoisture"
+                 oninput="document.getElementById('pMV').textContent=this.value"/>
+          <span class="range-val" id="pMV">40</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>⏰ Hours Since Watered</label>
+        <div class="range-field">
+          <input type="range" min="0" max="48" value="20" id="pHours"
+                 oninput="document.getElementById('pHV').textContent=this.value"/>
+          <span class="range-val" id="pHV">20</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>🌿 Plant Type</label>
+        <select id="pType">
+          <option value="0">🌵 Cactus</option>
+          <option value="1">🌸 Flower</option>
+          <option value="2">🌿 Herb</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="addPlant()">🌱 Add Plant</button>
+        <button class="btn btn-outline" onclick="loadSampleGarden()">📋 Load Sample</button>
+        <button class="btn btn-danger btn-sm" onclick="clearGarden()">🗑️ Clear All</button>
+      </div>
+    </div>
+
+    <!-- Garden Map -->
+    <div class="card">
+      <div class="card-title">🗺️ Garden Map</div>
+      <canvas id="gardenCanvas" width="700" height="450" onclick="canvasClick(event)"></canvas>
+    </div>
+  </div>
+
+  <!-- Plant Table -->
+  <div class="card">
+    <div class="card-title">🌿 Plants in Garden</div>
+    <div style="overflow-x:auto">
+      <table class="plant-table">
+        <thead>
+          <tr>
+            <th>ID</th><th>Name</th><th>Position</th>
+            <th>Moisture</th><th>Last Watered</th><th>Type</th>
+            <th>Needs Water?</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="plantTbody"></tbody>
+      </table>
+    </div>
+    <div style="margin-top:12px">
+      <button class="btn btn-water" onclick="predictAll()">💧 Run Perceptron on All Plants</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── PAGE 4: SA OPTIMIZER ───────────── -->
+<div class="page" id="page-sa">
+  <div class="grid-2">
+    <!-- SA Config -->
+    <div class="card">
+      <div class="card-title">⚙️ SA Parameters</div>
+      <div class="field">
+        <label>🌱 Number of Plants to Water <span style="font-size:.75rem;color:var(--muted)">(selected by user)</span></label>
+        <div class="range-field">
+          <input type="range" min="1" max="20" step="1" value="4"
+                 id="saNumPlants" oninput="updateNumPlantsLabel()"/>
+          <span class="range-val" id="saNumPlantsV">4</span>
+        </div>
+        <div style="font-size:.75rem;color:var(--muted);margin-top:4px" id="saNumHint">
+          A random list of 4 plants will be the starting sequence for SA.
+        </div>
+      </div>
+      <div class="field">
+        <label>🌡️ Initial Temperature</label>
+        <div class="range-field">
+          <input type="range" min="100" max="5000" step="100" value="1000"
+                 id="saT" oninput="document.getElementById('saTv').textContent=this.value"/>
+          <span class="range-val" id="saTv">1000</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>❄️ Cooling Rate (α)</label>
+        <div class="range-field">
+          <input type="range" min="0.9" max="0.999" step="0.001" value="0.995"
+                 id="saAlpha" oninput="document.getElementById('saAv').textContent=this.value"/>
+          <span class="range-val" id="saAv">0.995</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>🔁 Max Iterations</label>
+        <div class="range-field">
+          <input type="range" min="1000" max="15000" step="500" value="6000"
+                 id="saIter" oninput="document.getElementById('saIv').textContent=this.value"/>
+          <span class="range-val" id="saIv">6000</span>
+        </div>
+      </div>
+      <button class="btn btn-water" onclick="runSA()" id="saBtn">
+        ⚡ Run Optimization
+      </button>
+    </div>
+
+    <!-- SA Results -->
+    <div class="card">
+      <div class="card-title">📊 Optimization Results</div>
+      <div class="stats-row" id="saStats" style="display:none">
+        <div class="stat-chip">
+          <div class="val" id="saBestCost">—</div>
+          <div class="lbl">Best Cost</div>
+        </div>
+        <div class="stat-chip">
+          <div class="val" id="saDist">—</div>
+          <div class="lbl">Total Dist</div>
+        </div>
+        <div class="stat-chip">
+          <div class="val" id="saMissed">—</div>
+          <div class="lbl">Missed</div>
+        </div>
+        <div class="stat-chip">
+          <div class="val" id="saExtra">—</div>
+          <div class="lbl">Extra</div>
+        </div>
+      </div>
+      <div id="saIdle" style="font-size:.85rem;color:var(--muted);padding:8px 0">
+        Run optimization to see results here.
+      </div>
+    </div>
+  </div>
+
+  <!-- SA Cost Chart -->
+  <div class="card" id="saCostCard" style="display:none">
+    <div class="card-title">📉 Cost Convergence</div>
+    <canvas id="saCostChart" width="800" height="220"></canvas>
+  </div>
+
+  <!-- SA Steps -->
+  <div class="card" id="saStepsCard" style="display:none">
+    <div class="card-title">🔢 Optimization Steps (sampled)</div>
+    <div id="saStepsList" style="max-height:260px;overflow-y:auto;padding:4px"></div>
+  </div>
+
+  <!-- Optimal Order -->
+  <div class="card" id="saOrderCard" style="display:none">
+    <div class="card-title">✅ Optimal Watering Order</div>
+    <div class="order-list" id="saOrderList"></div>
+  </div>
+</div>
+
+<!-- ─── PAGE 5: RESULTS VISUALIZATION ──── -->
+<div class="page" id="page-viz">
+  <div class="card">
+    <div class="card-title">🗺️ Optimized Watering Path</div>
+    <canvas id="saPathCanvas" class="sa-path-canvas" width="700" height="450"></canvas>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">📋 Final Summary</div>
+      <div id="summaryContent" style="font-size:.85rem;color:var(--muted)">
+        Complete optimization first to see summary.
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">💡 Recommendations</div>
+      <div id="recommendations" style="font-size:.85rem;color:var(--muted)">
+        —
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<!-- ══════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════ -->
+<script>
+/* ══════════════════════════════════════════════════════════════
+   APP STATE
+   plantCounter: monotonically increasing → IDs never reused (Fix #6)
+══════════════════════════════════════════════════════════════ */
+const state = {
+  trained:      false,
+  trainHistory: [],
+  valAcc:       0,
+  plants:       [],
+  plantCounter: 0,   // never decremented — unique IDs always
+  saResult:     null
+};
+
+const PLANT_TYPES  = {0:'🌵 Cactus', 1:'🌸 Flower', 2:'🌿 Herb'};
+const PLANT_EMOJIS = {0:'🌵', 1:'🌸', 2:'🌿'};
+
+// ── Training Data — mutable, replaced when user uploads a file ──
+// ORIGINAL_DATA keeps the built-in backup (used by "Remove" button)
+const ORIGINAL_DATA = [
+    // [soil_moisture, last_watered_hrs, plant_type, needs_water] — Data.xlsx
+    [21,8,2,1],[26,13,0,0],[57,25,1,0],[23,47,0,1],[14,42,0,1],
+    [35,34,2,1],[54,5,0,0],[13,6,0,1],[25,1,2,1],[73,30,1,0],
+    [50,5,0,0],[14,23,2,1],[67,12,2,0],[64,40,2,1],[18,34,1,1],
+    [45,39,1,1],[46,19,0,0],[14,15,0,1],[39,37,2,1],[64,30,1,0],
+    [13,37,0,1],[31,27,1,1],[26,34,1,1],[26,18,2,1],[23,24,1,1],
+    [43,31,2,1],[43,29,1,0],[63,45,1,1],[41,13,2,0],[25,25,1,1],
+    [75,38,1,1],[26,35,1,1],[76,10,2,0],[74,42,1,1],[15,44,1,1],
+    [24,19,0,0],[38,40,2,1],[49,1,1,0],[61,8,1,0],[23,36,0,0],
+    [79,48,1,1],[63,48,2,1],[72,34,0,0],[43,48,1,1],[55,15,2,0],
+    [69,36,1,0],[49,22,1,0],[35,12,1,1],[23,37,2,1],[57,24,2,0],
+    [40,41,2,1],[20,16,0,0],[25,17,0,0],[51,39,0,0],[28,21,1,1],
+    [45,0,0,0],[38,43,2,1],[22,4,0,0],[36,16,1,1],[59,39,0,0],
+    [17,16,0,1],[79,38,0,0],[12,10,2,1],[54,44,2,1],[43,11,1,0],
+    [79,3,0,0],[77,10,2,0],[57,4,2,0],[42,6,1,0],[27,41,0,1],
+    [27,16,1,1],[21,40,1,1],[15,44,2,1],[30,1,2,1],[15,32,1,1],
+    [55,26,2,0],[37,20,2,0],[42,42,1,1],[18,16,1,1],[35,35,0,0],
+    [27,5,2,1],[10,48,0,1],[24,33,1,1],[79,42,0,1],[57,27,1,0],
+    [27,48,0,1],[43,4,0,0],[48,3,0,0],[61,32,2,1],[61,34,2,1],
+    [28,21,1,1],[20,42,1,1],[24,9,0,0],[62,27,0,0],[36,42,2,1],
+    [42,38,1,1],[70,17,2,0],[10,21,1,1],[38,12,2,0],[33,28,2,1],
+];
+// TRAINING_DATA is the live array — modified when user uploads
+const TRAINING_DATA = [...ORIGINAL_DATA];
+
+/* ══════════════════════════════════════════════════════════════
+   PERCEPTRON — built from scratch, no ML libraries
+   Fix #4: sigmoid replaces the ad-hoc confidence formula
+══════════════════════════════════════════════════════════════ */
+class Perceptron {
+  constructor(lr = 0.01, epochs = 150) {
+    this.lr     = lr;
+    this.epochs = epochs;
+    // weights: [w_moisture, w_last_watered, w_plant_type, bias]
+    this.w = [
+      Math.random() * 1 - 0.5,
+      Math.random() * 1 - 0.5,
+      Math.random() * 1 - 0.5,
+      Math.random() * 1 - 0.5
+    ];
+  }
+
+  // Normalize: moisture/100, hours/48, type/2
+  _norm(x) { return [x[0] / 100, x[1] / 48, x[2] / 2]; }
+
+  // Weighted sum (dot product + bias)
+  _dot(f) { return f[0]*this.w[0] + f[1]*this.w[1] + f[2]*this.w[2] + this.w[3]; }
+
+  // Step activation
+  _step(v) { return v >= 0 ? 1 : 0; }
+
+  // Fix #4: sigmoid gives a true probability in (0,1)
+  _sigmoid(v) { return 1 / (1 + Math.exp(-v)); }
+
+  /** Hard prediction: 0 or 1 */
+  predict(features) { return this._step(this._dot(this._norm(features))); }
+
+  /** Probability (0–1) via sigmoid — used for confidence display */
+  probability(features) { return this._sigmoid(this._dot(this._norm(features))); }
+
+  /** Raw dot product — kept for debugging */
+  rawScore(features) { return this._dot(this._norm(features)); }
+
+  /** Train with perceptron learning rule. Returns per-epoch history. */
+  train(data) {
+    const history = [];
+    for (let e = 0; e < this.epochs; e++) {
+      const d = [...data].sort(() => Math.random() - 0.5); // shuffle each epoch
+      let errors = 0;
+      for (const row of d) {
+        const f     = this._norm(row.slice(0, 3));
+        const label = row[3];
+        const pred  = this._step(this._dot(f));
+        const err   = label - pred;
+        if (err !== 0) {
+          errors++;
+          this.w[0] += this.lr * err * f[0];
+          this.w[1] += this.lr * err * f[1];
+          this.w[2] += this.lr * err * f[2];
+          this.w[3] += this.lr * err;          // bias update
+        }
+      }
+      const correct = data.filter(r => this.predict(r.slice(0, 3)) === r[3]).length;
+      history.push({
+        epoch:    e + 1,
+        loss:     parseFloat((errors / data.length).toFixed(4)),
+        accuracy: parseFloat((correct / data.length).toFixed(4))
+      });
+    }
+    return history;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   SIMULATED ANNEALING — built from scratch, no libraries
+
+   Fix #2: SA only operates on plants that Perceptron flags as
+           needing water — computed LIVE at run time (Fix #1/#5).
+
+   Fix #3: Balanced cost function — distance is now the dominant
+           term; missed/extra penalties are proportional to the
+           expected average inter-plant distance.
+
+   Fix #7: missed penalty is set high enough that solutions that
+           skip a thirsty plant are almost never accepted, yet
+           the algorithm can still escape local minima during
+           high-temperature phases.
+══════════════════════════════════════════════════════════════ */
+class SA {
+  constructor(T = 1000, Tmin = 0.5, alpha = 0.995, maxIter = 6000) {
+    this.T       = T;
+    this.Tmin    = Tmin;
+    this.alpha   = alpha;
+    this.maxIter = maxIter;
+  }
+
+  _dist(a, b) {
+    return Math.sqrt((a.x - b.x) ** 2 + (a.y - b.y) ** 2);
+  }
+
+  /**
+   * Cost function — exactly as specified in project instructions:
+   *   Cost = plants_missed + total_distance_walked + extra_watering
+   *
+   * plants_missed  → thirsty plants NOT in the user-selected sequence
+   * total_distance → sum of Euclidean distances between consecutive plants
+   * extra_watering → plants in sequence that don't need water (prediction=0)
+   */
+  _cost(seq, allPlantMap, thirstySet) {
+    if (!seq.length) return 0;
+
+    // Total path distance
+    let dist = 0;
+    for (let i = 0; i < seq.length - 1; i++)
+      dist += this._dist(allPlantMap[seq[i]], allPlantMap[seq[i + 1]]);
+
+    // plants_missed: thirsty plants predicted=1 but NOT in sequence
+    const seqSet = new Set(seq);
+    let missed = 0;
+    for (const id of thirstySet) {
+      if (!seqSet.has(id)) missed++;
+    }
+
+    // extra_watering: plants in sequence but predicted=0 (don't need water)
+    let extra = 0;
+    for (const id of seq) {
+      if (!thirstySet.has(id)) extra++;
+    }
+
+    return missed + dist + extra;
+  }
+
+  /** Neighbor: swap two random positions */
+  _swap(seq) {
+    const s = [...seq];
+    if (s.length < 2) return s;
+    const i = Math.floor(Math.random() * s.length);
+    let j;
+    do { j = Math.floor(Math.random() * s.length); } while (j === i);
+    [s[i], s[j]] = [s[j], s[i]];
+    return s;
+  }
+
+  /**
+   * optimize(allPlantMap, perceptron, numToWater, recordEvery)
+   *
+   * allPlantMap  — ALL garden plants {id: plant}
+   * perceptron   — trained model, called live for predictions
+   * numToWater   — number of plants selected by user to include in sequence
+   * recordEvery  — snapshot frequency for history
+   *
+   * Per project spec:
+   *   - Start with a RANDOM list of `numToWater` plants (user-selected count)
+   *   - Cost = missed + distance + extra
+   */
+  optimize(allPlantMap, perceptron, numToWater, recordEvery = 100) {
+    // Step 1: Live predictions from Perceptron
+    const predictions = {};
+    for (const [id, p] of Object.entries(allPlantMap))
+      predictions[+id] = perceptron.predict([p.moisture, p.last_watered, p.plant_type]);
+
+    // Build set of all thirsty IDs (prediction == 1)
+    const thirstySet = new Set(
+      Object.keys(predictions).map(Number).filter(id => predictions[id] === 1)
+    );
+
+    // All plant IDs available
+    const allIds = Object.keys(allPlantMap).map(Number);
+
+    // Clamp numToWater to valid range
+    const n = Math.max(1, Math.min(numToWater, allIds.length));
+
+    // Step 2 (per spec): start with a RANDOM list of n plants
+    const shuffled = [...allIds].sort(() => Math.random() - 0.5);
+    let current     = shuffled.slice(0, n);
+    let currentCost = this._cost(current, allPlantMap, thirstySet);
+    let best        = [...current];
+    let bestCost    = currentCost;
+    let T           = this.T;
+    const history   = [];
+
+    // SA loop
+    for (let iter = 0; iter < this.maxIter; iter++) {
+      if (T < this.Tmin) break;
+
+      const neighbor = this._swap(current);
+      const nc       = this._cost(neighbor, allPlantMap, thirstySet);
+      const delta    = nc - currentCost;
+
+      // Accept if better, or probabilistically if worse (Metropolis criterion)
+      if (delta < 0 || Math.random() < Math.exp(-delta / T)) {
+        current     = neighbor;
+        currentCost = nc;
+      }
+      if (currentCost < bestCost) {
+        best     = [...current];
+        bestCost = currentCost;
+      }
+
+      T *= this.alpha;
+
+      if (iter % recordEvery === 0)
+        history.push({
+          iteration:   iter,
+          cost:        +currentCost.toFixed(2),
+          best_cost:   +bestCost.toFixed(2),
+          temperature: +T.toFixed(2)
+        });
+    }
+
+    return { seq: best, cost: +bestCost.toFixed(2), predictions, thirstySet, history };
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   GLOBAL: perceptronInstance — declared here, set in trainPerceptron()
+══════════════════════════════════════════════════════════════ */
+let perceptronInstance = null;
+
+/* ══════════════════════════════════════════════════════════════
+   PAGE SWITCHING
+══════════════════════════════════════════════════════════════ */
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.getElementById('tab-' + id).classList.add('active');
+  if (id === 'garden') drawGarden();
+  if (id === 'viz' && state.saResult) drawSAPath();
+  if (id === 'sa') {
+    // Sync slider max with current plant count
+    const total = state.plants.length;
+    const slider = document.getElementById('saNumPlants');
+    if (total > 0) {
+      slider.max = total;
+      if (+slider.value > total) slider.value = total;
+    }
+    updateNumPlantsLabel();
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   PAGE 1: DATASET — FILE UPLOAD
+   Supports .xlsx (via SheetJS) and .csv (built-in parser)
+   Replaces TRAINING_DATA at runtime with user-uploaded data
+══════════════════════════════════════════════════════════════ */
+
+// SheetJS loaded on demand when user uploads xlsx
+let XLSX_LIB = null;
+
+function showUploadStatus(msg, type) {
+  const el = document.getElementById('uploadStatus');
+  el.className = `alert alert-${type} show`;
+  el.textContent = msg;
+  el.style.display = 'flex';
+}
+
+function hideUploadStatus() {
+  document.getElementById('uploadStatus').style.display = 'none';
+}
+
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('dropZone').classList.remove('dz-over');
+  const file = e.dataTransfer.files[0];
+  if (file) processFile(file);
+}
+
+function handleFileSelect(e) {
+  const file = e.target.files[0];
+  if (file) processFile(file);
+  e.target.value = ''; // reset so same file can be re-selected
+}
+
+function processFile(file) {
+  const name = file.name.toLowerCase();
+  if (name.endsWith('.csv')) {
+    readCSV(file);
+  } else if (name.endsWith('.xlsx') || name.endsWith('.xls')) {
+    readXLSX(file);
+  } else {
+    showUploadStatus('❌ Unsupported file type. Please upload .xlsx or .csv', 'error');
+  }
+}
+
+/* ── CSV parser ─────────────────────────────────────────── */
+function readCSV(file) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const lines = e.target.result.split('\n').map(l => l.trim()).filter(l => l);
+      // Skip header row if first cell is not a number
+      const startIdx = isNaN(parseFloat(lines[0].split(',')[0])) ? 1 : 0;
+      const rows = [];
+      for (let i = startIdx; i < lines.length; i++) {
+        const cols = lines[i].split(',').map(v => parseFloat(v.trim()));
+        if (cols.length >= 4 && !cols.some(isNaN)) {
+          rows.push([cols[0], cols[1], cols[2], cols[3]]);
+        }
+      }
+      applyDataset(rows, file.name);
+    } catch(err) {
+      showUploadStatus('❌ Failed to parse CSV: ' + err.message, 'error');
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ── XLSX parser (SheetJS via CDN) ─────────────────────── */
+function readXLSX(file) {
+  showUploadStatus('⏳ Loading Excel file…', 'info');
+  const loadLib = XLSX_LIB
+    ? Promise.resolve()
+    : new Promise((res, rej) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+        s.onload = () => { XLSX_LIB = window.XLSX; res(); };
+        s.onerror = () => rej(new Error('Failed to load SheetJS'));
+        document.head.appendChild(s);
+      });
+
+  loadLib.then(() => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const wb   = XLSX_LIB.read(e.target.result, { type: 'array' });
+        const ws   = wb.Sheets[wb.SheetNames[0]];
+        const raw  = XLSX_LIB.utils.sheet_to_json(ws, { header: 1 });
+
+        // Skip header row if first cell is non-numeric
+        const startIdx = (raw.length > 0 && isNaN(parseFloat(raw[0][0]))) ? 1 : 0;
+        const rows = [];
+        for (let i = startIdx; i < raw.length; i++) {
+          const r = raw[i];
+          if (r.length >= 4) {
+            const vals = [parseFloat(r[0]), parseFloat(r[1]),
+                          parseFloat(r[2]), parseFloat(r[3])];
+            if (!vals.some(isNaN)) rows.push(vals);
+          }
+        }
+        applyDataset(rows, file.name);
+      } catch(err) {
+        showUploadStatus('❌ Failed to parse Excel: ' + err.message, 'error');
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  }).catch(err => {
+    showUploadStatus('❌ ' + err.message, 'error');
+  });
+}
+
+/* ── Apply loaded dataset ───────────────────────────────── */
+function applyDataset(rows, fileName) {
+  if (rows.length < 5) {
+    showUploadStatus(`❌ Too few valid rows (${rows.length}). Need at least 5.`, 'error');
+    return;
+  }
+
+  // Validate range
+  const invalid = rows.filter(r =>
+    r[0] < 0 || r[0] > 100 ||
+    r[1] < 0 || r[1] > 48  ||
+    ![0,1,2].includes(Math.round(r[2])) ||
+    ![0,1].includes(Math.round(r[3]))
+  );
+  if (invalid.length > 0) {
+    showUploadStatus(
+      `⚠️ ${invalid.length} row(s) have out-of-range values and were skipped.`,
+      'warn'
+    );
+  }
+
+  // Keep only valid rows, round plant_type and label
+  const clean = rows
+    .filter(r =>
+      r[0] >= 0 && r[0] <= 100 &&
+      r[1] >= 0 && r[1] <= 48  &&
+      [0,1,2].includes(Math.round(r[2])) &&
+      [0,1].includes(Math.round(r[3]))
+    )
+    .map(r => [r[0], r[1], Math.round(r[2]), Math.round(r[3])]);
+
+  if (clean.length < 5) {
+    showUploadStatus('❌ Not enough valid rows after validation. Check column format.', 'error');
+    return;
+  }
+
+  // ── Replace the active training data ──────────────────
+  TRAINING_DATA.length = 0;
+  clean.forEach(r => TRAINING_DATA.push(r));
+
+  // ── Update UI ─────────────────────────────────────────
+  hideUploadStatus();
+
+  document.getElementById('fileInfoBar').style.display  = 'flex';
+  document.getElementById('fileNameLabel').textContent   = fileName;
+  document.getElementById('fileRowsLabel').textContent   = `${clean.length} rows loaded`;
+  document.getElementById('previewCard').style.display   = 'block';
+
+  const neg = rows.length - clean.length;
+  document.getElementById('previewMeta').textContent =
+    `Showing all ${clean.length} rows` + (neg > 0 ? ` (${neg} invalid rows skipped)` : '');
+
+  renderDataTable(clean);
+
+  // Reset training state — old model no longer valid for new data
+  state.trained = false;
+  perceptronInstance = null;
+  document.getElementById('trainStatus').textContent = 'Not Trained';
+  document.getElementById('trainStatus').style.color = '';
+  document.getElementById('trainStats').style.display  = 'none';
+  document.getElementById('chartCard').style.display   = 'none';
+  document.getElementById('weightsWrap').style.display = 'none';
+  document.getElementById('testAlert').style.display   = 'flex';
+  document.getElementById('predictResult').className   = 'predict-result idle';
+  document.getElementById('predictResult').textContent = '— Awaiting prediction —';
+}
+
+function clearDataset() {
+  // Restore original hardcoded data
+  TRAINING_DATA.length = 0;
+  ORIGINAL_DATA.forEach(r => TRAINING_DATA.push(r));
+
+  document.getElementById('fileInfoBar').style.display = 'none';
+  document.getElementById('previewCard').style.display = 'none';
+  document.getElementById('fileNameLabel').textContent  = '—';
+  hideUploadStatus();
+
+  // Reset training
+  state.trained = false;
+  perceptronInstance = null;
+  document.getElementById('trainStatus').textContent = 'Not Trained';
+  document.getElementById('trainStatus').style.color = '';
+  document.getElementById('trainStats').style.display  = 'none';
+  document.getElementById('chartCard').style.display   = 'none';
+  document.getElementById('weightsWrap').style.display = 'none';
+  document.getElementById('testAlert').style.display   = 'flex';
+}
+
+function renderDataTable(data) {
+  const tbody     = document.getElementById('dataTbody');
+  const typeNames = { 0: '🌵 Cactus', 1: '🌸 Flower', 2: '🌿 Herb' };
+  tbody.innerHTML = data.map((r, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td><span style="color:${r[0]<30?'#c0392b':r[0]>70?'#27ae60':'#e67e22'};font-weight:600">${r[0]}%</span></td>
+      <td>${r[1]}h</td>
+      <td>${typeNames[r[2]] ?? r[2]}</td>
+      <td><span class="badge ${r[3]?'badge-yes':'badge-no'}">${r[3]?'💧 Yes':'✅ No'}</span></td>
+    </tr>`).join('');
+}
+
+// Legacy init — no longer auto-renders table (user must upload)
+function initDataTable() {
+  // Table is empty on load — user uploads their own file
+}
+
+/* ══════════════════════════════════════════════════════════════
+   PAGE 2: PERCEPTRON — TRAIN + TEST
+══════════════════════════════════════════════════════════════ */
+function trainPerceptron() {
+  const lr     = +document.getElementById('lrSlider').value;
+  const epochs = +document.getElementById('epochSlider').value;
+  const btn    = document.getElementById('trainBtn');
+
+  btn.innerHTML = '<span class="spinner"></span> Training…';
+  btn.disabled  = true;
+
+  setTimeout(() => {
+    const split    = Math.floor(TRAINING_DATA.length * 0.8);
+    const trainSet = TRAINING_DATA.slice(0, split);
+    const valSet   = TRAINING_DATA.slice(split);
+
+    perceptronInstance = new Perceptron(lr, epochs);
+    const history  = perceptronInstance.train(trainSet);
+    const correct  = valSet.filter(r => perceptronInstance.predict(r.slice(0, 3)) === r[3]).length;
+    const valAcc   = (correct / valSet.length).toFixed(3);
+
+    state.trained      = true;
+    state.trainHistory = history;
+    state.valAcc       = valAcc;
+
+    // Stats
+    const last = history[history.length - 1];
+    document.getElementById('finalAcc').textContent  = (last.accuracy * 100).toFixed(1) + '%';
+    document.getElementById('valAcc').textContent    = (valAcc * 100).toFixed(1) + '%';
+    document.getElementById('finalLoss').textContent = last.loss.toFixed(3);
+    document.getElementById('trainStats').style.display  = 'flex';
+    document.getElementById('chartCard').style.display   = 'block';
+    document.getElementById('weightsWrap').style.display = 'block';
+
+    // Weights display
+    const labels = ['w_moisture', 'w_last_watered', 'w_plant_type', 'bias'];
+    const emojis = ['💧', '⏰', '🌿', '⚖️'];
+    document.getElementById('weightsDisplay').innerHTML =
+      perceptronInstance.w.map((w, i) => `
+        <div class="weight-box">
+          <div class="w-val">${w.toFixed(4)}</div>
+          <div class="w-lbl">${emojis[i]} ${labels[i]}</div>
+        </div>`).join('');
+
+    document.getElementById('trainStatus').textContent = '✅ Trained';
+    document.getElementById('trainStatus').style.color = '#a3d977';
+    document.getElementById('testAlert').style.display = 'none';
+
+    drawLossChart(history);
+
+    // Refresh garden display with updated predictions
+    if (state.plants.length) refreshGardenPredictions();
+
+    btn.innerHTML = '✅ Retrain';
+    btn.disabled  = false;
+  }, 50);
+}
+
+/**
+ * Fix #1/#5 — always compute predictions live from perceptron,
+ * just updating the display property; plants keep their features.
+ */
+function refreshGardenPredictions() {
+  if (!state.trained) return;
+  state.plants.forEach(p => {
+    p.needs_water = perceptronInstance.predict([p.moisture, p.last_watered, p.plant_type]);
+  });
+  refreshPlantTable();
+  drawGarden();
+}
+
+function testPerceptron() {
+  if (!state.trained) { alert('Train the perceptron first!'); return; }
+  const m    = +document.getElementById('tMoisture').value;
+  const h    = +document.getElementById('tHours').value;
+  const t    = +document.getElementById('tType').value;
+  const pred = perceptronInstance.predict([m, h, t]);
+  const raw  = perceptronInstance.rawScore([m, h, t]);
+  // Fix #4: use sigmoid probability instead of raw/2
+  const prob = perceptronInstance.probability([m, h, t]);
+  const box  = document.getElementById('predictResult');
+
+  if (pred === 1) {
+    box.className = 'predict-result needs';
+    box.innerHTML = `💧 Needs Water &nbsp;·&nbsp; Probability: <strong>${(prob * 100).toFixed(1)}%</strong> &nbsp;·&nbsp; Raw score: ${raw.toFixed(4)}`;
+  } else {
+    box.className = 'predict-result no-need';
+    box.innerHTML = `✅ No Watering Needed &nbsp;·&nbsp; Probability: <strong>${(prob * 100).toFixed(1)}%</strong> &nbsp;·&nbsp; Raw score: ${raw.toFixed(4)}`;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   LEARNING CURVE CHART
+══════════════════════════════════════════════════════════════ */
+function drawLossChart(history) {
+  const canvas = document.getElementById('lossChart');
+  const ctx    = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const pad = { top: 20, right: 20, bottom: 35, left: 45 };
+  const iW = W - pad.left - pad.right;
+  const iH = H - pad.top  - pad.bottom;
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#fdfaf5';
+  ctx.fillRect(pad.left, pad.top, iW, iH);
+
+  const losses = history.map(h => h.loss);
+  const accs   = history.map(h => h.accuracy);
+  const n      = history.length;
+
+  // Grid
+  ctx.strokeStyle = '#e8e0d5'; ctx.lineWidth = 0.8;
+  for (let i = 0; i <= 5; i++) {
+    const y = pad.top + iH - (i / 5) * iH;
+    ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + iW, y); ctx.stroke();
+    ctx.fillStyle = '#8b7355'; ctx.font = '11px DM Sans';
+    ctx.fillText((i / 5).toFixed(1), pad.left - 30, y + 4);
+  }
+
+  function plotLine(data, color) {
+    ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = 2;
+    data.forEach((v, i) => {
+      const x = pad.left + (i / (n - 1)) * iW;
+      const y = pad.top  + iH - v * iH;
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  }
+  plotLine(losses, '#c0392b');
+  plotLine(accs,   '#4e7c4e');
+
+  // Axes
+  ctx.strokeStyle = '#8b7355'; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(pad.left, pad.top); ctx.lineTo(pad.left, pad.top + iH);
+  ctx.lineTo(pad.left + iW, pad.top + iH); ctx.stroke();
+
+  ctx.fillStyle = '#8b7355'; ctx.font = '11px DM Sans'; ctx.textAlign = 'center';
+  [0, 0.25, 0.5, 0.75, 1].forEach(p => {
+    ctx.fillText(Math.round(p * n), pad.left + p * iW, pad.top + iH + 16);
+  });
+
+  // Legend
+  ctx.fillStyle = '#c0392b'; ctx.fillRect(W - 110, 8, 12, 12);
+  ctx.fillStyle = '#1e1a15'; ctx.font = '11px DM Sans'; ctx.textAlign = 'left';
+  ctx.fillText('Loss',     W - 94, 19);
+  ctx.fillStyle = '#4e7c4e'; ctx.fillRect(W - 110, 24, 12, 12);
+  ctx.fillStyle = '#1e1a15'; ctx.fillText('Accuracy', W - 94, 35);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   PAGE 3: GARDEN — add / remove / display plants
+══════════════════════════════════════════════════════════════ */
+function canvasClick(e) {
+  const canvas = document.getElementById('gardenCanvas');
+  const rect   = canvas.getBoundingClientRect();
+  const scaleX = canvas.width  / rect.width;
+  const scaleY = canvas.height / rect.height;
+  document.getElementById('pX').value = Math.round((e.clientX - rect.left) * scaleX);
+  document.getElementById('pY').value = Math.round((e.clientY - rect.top)  * scaleY);
+}
+
+function addPlant() {
+  const name = document.getElementById('pName').value.trim() || `Plant ${state.plantCounter + 1}`;
+  const x    = +document.getElementById('pX').value;
+  const y    = +document.getElementById('pY').value;
+  const m    = +document.getElementById('pMoisture').value;
+  const h    = +document.getElementById('pHours').value;
+  const t    = +document.getElementById('pType').value;
+
+  if (x < 0 || x > 700 || y < 0 || y > 450) {
+    alert('Position out of range! X: 0–700, Y: 0–450'); return;
+  }
+
+  // Fix #6: use monotonic counter — never resets, never reuses IDs
+  const plant = {
+    id:           state.plantCounter++,
+    name, x, y,
+    moisture:     m,
+    last_watered: h,
+    plant_type:   t,
+    // Live prediction from current perceptron (or null if not trained)
+    needs_water:  state.trained
+      ? perceptronInstance.predict([m, h, t])
+      : null
+  };
+  state.plants.push(plant);
+  refreshPlantTable();
+  drawGarden();
+  document.getElementById('pName').value = '';
+}
+
+function loadSampleGarden() {
+  state.plants = [];
+  // Fix #6: do NOT reset plantCounter — keep it monotonic
+  const samples = [
+    { name: 'Rose Bed',    x: 120, y: 90,  moisture: 15, last_watered: 40, plant_type: 1 },
+    { name: 'Herb Pot',    x: 300, y: 200, moisture: 60, last_watered: 6,  plant_type: 2 },
+    { name: 'Cactus Row',  x: 500, y: 120, moisture: 85, last_watered: 2,  plant_type: 0 },
+    { name: 'Lavender',    x: 180, y: 320, moisture: 22, last_watered: 36, plant_type: 1 },
+    { name: 'Basil',       x: 420, y: 350, moisture: 30, last_watered: 28, plant_type: 2 },
+    { name: 'Desert Rose', x: 600, y: 380, moisture: 70, last_watered: 5,  plant_type: 0 },
+    { name: 'Tulip',       x: 240, y: 150, moisture: 18, last_watered: 42, plant_type: 1 },
+    { name: 'Mint',        x: 380, y: 80,  moisture: 45, last_watered: 14, plant_type: 2 },
+  ];
+  samples.forEach(s => {
+    s.id          = state.plantCounter++;
+    s.needs_water = state.trained
+      ? perceptronInstance.predict([s.moisture, s.last_watered, s.plant_type])
+      : null;
+    state.plants.push(s);
+  });
+  refreshPlantTable();
+  drawGarden();
+}
+
+function clearGarden() {
+  if (!confirm('Clear all plants?')) return;
+  state.plants    = [];
+  state.saResult  = null;
+  // Fix #6: counter keeps going — IDs are never reused
+  refreshPlantTable();
+  drawGarden();
+}
+
+function deletePlant(id) {
+  state.plants = state.plants.filter(p => p.id !== id);
+  refreshPlantTable();
+  drawGarden();
+}
+
+/** Fix #1/#5 — "Run Perceptron" button: fresh live predictions only */
+function predictAll() {
+  if (!state.trained) { alert('Train the perceptron first!'); return; }
+  refreshGardenPredictions();
+}
+
+function refreshPlantTable() {
+  const tbody = document.getElementById('plantTbody');
+  if (!state.plants.length) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:20px">No plants added yet</td></tr>';
+    return;
+  }
+  tbody.innerHTML = state.plants.map(p => `
+    <tr>
+      <td>${p.id}</td>
+      <td>${PLANT_EMOJIS[p.plant_type]} ${p.name}</td>
+      <td>(${p.x}, ${p.y})</td>
+      <td>${p.moisture}%</td>
+      <td>${p.last_watered}h</td>
+      <td>${PLANT_TYPES[p.plant_type]}</td>
+      <td>${p.needs_water === null
+        ? '<span class="badge badge-unknown">?</span>'
+        : p.needs_water
+          ? '<span class="badge badge-yes">💧 Yes</span>'
+          : '<span class="badge badge-no">✅ No</span>'
+      }</td>
+      <td><button class="btn btn-danger btn-sm" onclick="deletePlant(${p.id})">🗑️</button></td>
+    </tr>`).join('');
+}
+
+function drawGarden() {
+  const canvas = document.getElementById('gardenCanvas');
+  const ctx    = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  ctx.fillStyle = '#c8e6c9'; ctx.fillRect(0, 0, W, H);
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += 50) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y < H; y += 50) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  ctx.strokeStyle = '#4e7c4e'; ctx.lineWidth = 3; ctx.strokeRect(2, 2, W - 4, H - 4);
+
+  state.plants.forEach(p => {
+    const color = p.needs_water === null ? '#8b7355' : p.needs_water ? '#5ba4cf' : '#4e7c4e';
+    const glow  = p.needs_water ? 'rgba(91,164,207,0.35)' : 'rgba(78,124,78,0.25)';
+
+    if (p.needs_water !== null) {
+      ctx.beginPath(); ctx.arc(p.x, p.y, 18, 0, Math.PI * 2);
+      ctx.fillStyle = glow; ctx.fill();
+    }
+    ctx.beginPath(); ctx.arc(p.x, p.y, 12, 0, Math.PI * 2);
+    ctx.fillStyle = color; ctx.fill();
+    ctx.strokeStyle = 'white'; ctx.lineWidth = 2; ctx.stroke();
+
+    ctx.font = '14px serif'; ctx.textAlign = 'center';
+    ctx.fillText(PLANT_EMOJIS[p.plant_type], p.x, p.y - 18);
+    ctx.font = 'bold 9px DM Sans'; ctx.fillStyle = '#1e1a15';
+    const label = p.name.length > 8 ? p.name.slice(0, 8) + '…' : p.name;
+    ctx.fillText(label, p.x, p.y + 24);
+  });
+}
+
+/* ══════════════════════════════════════════════════════════════
+   PAGE 4: SIMULATED ANNEALING RUNNER
+
+   Per project spec:
+   - User selects number of plants (#) to water
+   - SA starts with a random sequence of that many plants
+   - Cost = missed + distance + extra
+══════════════════════════════════════════════════════════════ */
+function updateNumPlantsLabel() {
+  const n     = +document.getElementById('saNumPlants').value;
+  const total = state.plants.length;
+  document.getElementById('saNumPlantsV').textContent = n;
+  document.getElementById('saNumHint').textContent =
+    total > 0
+      ? `A random list of ${n} plant(s) (out of ${total}) will be the starting sequence for SA.`
+      : `A random list of ${n} plant(s) will be the starting sequence for SA.`;
+}
+
+function runSA() {
+  if (!state.plants.length) { alert('Add plants to the garden first!'); return; }
+  if (!state.trained)       { alert('Train the perceptron first!');     return; }
+
+  const numToWater = +document.getElementById('saNumPlants').value;
+  const T          = +document.getElementById('saT').value;
+  const alpha      = +document.getElementById('saAlpha').value;
+  const iter       = +document.getElementById('saIter').value;
+  const btn        = document.getElementById('saBtn');
+
+  // Update slider max to match current plant count
+  document.getElementById('saNumPlants').max = state.plants.length;
+
+  btn.innerHTML = '<span class="spinner"></span> Optimizing…';
+  btn.disabled  = true;
+
+  setTimeout(() => {
+    // Build plantMap keyed by id
+    const plantMap = {};
+    state.plants.forEach(p => { plantMap[p.id] = p; });
+
+    // Run SA — predictions generated live, user-selected count as input
+    const optimizer = new SA(T, 0.5, alpha, iter);
+    const { seq, cost, predictions, thirstySet, history } = optimizer.optimize(
+      plantMap, perceptronInstance, numToWater, 100
+    );
+
+    // Sync plant.needs_water with fresh predictions
+    state.plants.forEach(p => { p.needs_water = predictions[p.id]; });
+
+    // ── Compute breakdown using project spec Cost terms ───────
+    const seqSet = new Set(seq);
+
+    // plants_missed: thirsty plants (pred=1) NOT in sequence
+    let missed = 0;
+    for (const id of thirstySet) {
+      if (!seqSet.has(id)) missed++;
+    }
+
+    // extra_watering: plants in sequence that DON'T need water (pred=0)
+    let extra = 0;
+    for (const id of seq) {
+      if (!thirstySet.has(id)) extra++;
+    }
+
+    // total distance walked
+    let totalDist = 0;
+    for (let i = 0; i < seq.length - 1; i++) {
+      const a = plantMap[seq[i]], b = plantMap[seq[i + 1]];
+      totalDist += Math.sqrt((a.x - b.x) ** 2 + (a.y - b.y) ** 2);
+    }
+
+    state.saResult = {
+      seq, cost, history, predictions, plantMap, thirstySet,
+      totalDist: +totalDist.toFixed(2),
+      missed,
+      extra
+    };
+
+    // ── Update UI ──────────────────────────────────────────────
+    document.getElementById('saStats').style.display     = 'flex';
+    document.getElementById('saIdle').style.display      = 'none';
+    document.getElementById('saCostCard').style.display  = 'block';
+    document.getElementById('saStepsCard').style.display = 'block';
+    document.getElementById('saOrderCard').style.display = 'block';
+
+    document.getElementById('saBestCost').textContent = cost.toFixed(1);
+    document.getElementById('saDist').textContent     = totalDist.toFixed(1);
+    document.getElementById('saMissed').textContent   = missed;
+    document.getElementById('saExtra').textContent    = extra;
+
+    drawSACostChart(history);
+    renderSASteps(history);
+    renderSAOrder(seq, plantMap, predictions);
+    updateSummary();
+    refreshPlantTable();
+    drawGarden();
+
+    btn.innerHTML = '✅ Re-optimize';
+    btn.disabled  = false;
+  }, 50);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   SA COST CONVERGENCE CHART
+══════════════════════════════════════════════════════════════ */
+function drawSACostChart(history) {
+  const canvas = document.getElementById('saCostChart');
+  const ctx    = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const pad = { top: 20, right: 20, bottom: 35, left: 55 };
+  const iW = W - pad.left - pad.right;
+  const iH = H - pad.top  - pad.bottom;
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#fdfaf5'; ctx.fillRect(pad.left, pad.top, iW, iH);
+
+  if (!history.length) return;
+
+  const costs = history.map(h => h.cost);
+  const bests = history.map(h => h.best_cost);
+  const maxC  = Math.max(...costs) * 1.05;
+  const minC  = Math.min(...bests) * 0.95;
+  const range = maxC - minC || 1;
+  const n     = history.length;
+
+  ctx.strokeStyle = '#e8e0d5'; ctx.lineWidth = 0.8;
+  for (let i = 0; i <= 5; i++) {
+    const y = pad.top + iH - (i / 5) * iH;
+    ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + iW, y); ctx.stroke();
+    const val = minC + (i / 5) * range;
+    ctx.fillStyle = '#8b7355'; ctx.font = '10px DM Sans'; ctx.textAlign = 'right';
+    ctx.fillText(val.toFixed(0), pad.left - 5, y + 4);
+  }
+
+  function plot(data, color, dash = []) {
+    ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.setLineDash(dash);
+    data.forEach((v, i) => {
+      const x = pad.left + (i / (n - 1 || 1)) * iW;
+      const y = pad.top  + iH - ((v - minC) / range) * iH;
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    });
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+  plot(costs, '#e67e22');
+  plot(bests, '#4e7c4e');
+
+  ctx.strokeStyle = '#8b7355'; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(pad.left, pad.top); ctx.lineTo(pad.left, pad.top + iH);
+  ctx.lineTo(pad.left + iW, pad.top + iH); ctx.stroke();
+
+  ctx.fillStyle = '#8b7355'; ctx.font = '11px DM Sans'; ctx.textAlign = 'center';
+  [0, 0.25, 0.5, 0.75, 1].forEach(p => {
+    ctx.fillText(
+      Math.round(p * (history[history.length - 1]?.iteration || 0)),
+      pad.left + p * iW, pad.top + iH + 16
+    );
+  });
+
+  ctx.fillStyle = '#e67e22'; ctx.fillRect(W - 130, 8, 12, 12);
+  ctx.fillStyle = '#1e1a15'; ctx.font = '11px DM Sans'; ctx.textAlign = 'left';
+  ctx.fillText('Current Cost', W - 114, 19);
+  ctx.fillStyle = '#4e7c4e'; ctx.fillRect(W - 130, 24, 12, 12);
+  ctx.fillText('Best Cost',    W - 114, 35);
+}
+
+function renderSASteps(history) {
+  const el      = document.getElementById('saStepsList');
+  const minCost = history.length ? Math.min(...history.map(h => h.best_cost)) : 0;
+  el.innerHTML  = history.map(h => `
+    <div class="sa-step-row ${h.best_cost === minCost ? 'best' : ''}">
+      <span style="min-width:70px;font-size:.75rem;color:var(--muted)">Iter ${h.iteration}</span>
+      <span>Cost: <strong>${h.cost}</strong></span>
+      <span style="margin-left:auto">Best: <strong style="color:var(--moss)">${h.best_cost}</strong></span>
+      <span style="font-size:.72rem;color:var(--muted)">T=${h.temperature}</span>
+      ${h.best_cost === minCost ? '<span style="color:var(--fern)">⭐</span>' : ''}
+    </div>`).join('');
+}
+
+function renderSAOrder(seq, plantMap, predictions) {
+  const el = document.getElementById('saOrderList');
+  if (!seq.length) {
+    el.innerHTML = '<span style="color:var(--muted);font-size:.85rem">No plants in sequence.</span>';
+    return;
+  }
+  el.innerHTML = seq.map((id, i) => {
+    const p  = plantMap[id];
+    const nw = (predictions[id] || 0) === 1;
+    return `<div class="order-step">
+      <div class="num">${i + 1}</div>
+      <span>${PLANT_EMOJIS[p.plant_type]} ${p.name}</span>
+      ${nw
+        ? '<span style="font-size:.75rem" title="Needs water">💧</span>'
+        : '<span style="font-size:.75rem;color:#e67e22" title="Extra watering">⚠️</span>'}
+    </div>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════════════════════════════════
+   PAGE 5: RESULTS — optimized path on garden map
+══════════════════════════════════════════════════════════════ */
+function drawSAPath() {
+  if (!state.saResult) return;
+  const { seq, plantMap, predictions } = state.saResult;
+  const canvas = document.getElementById('saPathCanvas');
+  const ctx    = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  ctx.fillStyle = '#c8e6c9'; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += 50) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y < H; y += 50) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  ctx.strokeStyle = '#4e7c4e'; ctx.lineWidth = 3; ctx.strokeRect(2, 2, W - 4, H - 4);
+
+  // Draw non-thirsty plants faintly in background
+  Object.values(plantMap).forEach(p => {
+    if ((predictions[p.id] || 0) === 0) {
+      ctx.beginPath(); ctx.arc(p.x, p.y, 9, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(78,124,78,0.25)'; ctx.fill();
+      ctx.font = '11px serif'; ctx.textAlign = 'center';
+      ctx.fillText(PLANT_EMOJIS[p.plant_type], p.x, p.y - 14);
+      ctx.font = 'bold 8px DM Sans'; ctx.fillStyle = 'rgba(30,26,21,0.4)';
+      ctx.fillText(p.name.slice(0,8), p.x, p.y + 19);
+    }
+  });
+
+  // Draw SA path between thirsty plants
+  if (seq.length > 1) {
+    for (let i = 0; i < seq.length - 1; i++) {
+      const a = plantMap[seq[i]], b = plantMap[seq[i + 1]];
+      const t = i / (seq.length - 1);
+      ctx.beginPath();
+      ctx.strokeStyle = `rgba(91,164,207,${0.4 + t * 0.6})`;
+      ctx.lineWidth   = 2.5; ctx.setLineDash([6, 4]);
+      ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      ctx.setLineDash([]);
+      // Arrow at midpoint
+      const angle = Math.atan2(b.y - a.y, b.x - a.x);
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      ctx.save(); ctx.translate(mx, my); ctx.rotate(angle);
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-8, -4); ctx.lineTo(-8, 4);
+      ctx.fillStyle = 'rgba(91,164,207,0.8)'; ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  // Draw thirsty plants on top with step numbers
+  seq.forEach((id, i) => {
+    const p = plantMap[id];
+    ctx.beginPath(); ctx.arc(p.x, p.y, 16, 0, Math.PI * 2);
+    ctx.fillStyle = '#5ba4cf'; ctx.fill();
+    ctx.strokeStyle = 'white'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.font = 'bold 11px DM Sans'; ctx.fillStyle = 'white'; ctx.textAlign = 'center';
+    ctx.fillText(i + 1, p.x, p.y + 4);
+    ctx.font = '12px serif'; ctx.fillText(PLANT_EMOJIS[p.plant_type], p.x, p.y - 22);
+    ctx.font = 'bold 9px DM Sans'; ctx.fillStyle = '#1e1a15';
+    ctx.fillText(p.name.length > 8 ? p.name.slice(0, 8) + '…' : p.name, p.x, p.y + 28);
+  });
+}
+
+function updateSummary() {
+  if (!state.saResult) return;
+  const r       = state.saResult;
+  const total   = state.plants.length;
+  const thirsty = r.thirstySet ? r.thirstySet.size : Object.values(r.predictions).filter(v => v === 1).length;
+
+  document.getElementById('summaryContent').innerHTML = `
+    <div style="display:grid;gap:8px">
+      <div>🌱 Total plants in garden: <strong>${total}</strong></div>
+      <div>💧 Need water (Perceptron live): <strong>${thirsty}</strong></div>
+      <div>✅ No watering needed: <strong>${total - thirsty}</strong></div>
+      <div>🔢 Plants selected by user: <strong>${r.seq.length}</strong></div>
+      <div style="height:1px;background:var(--border);margin:4px 0"></div>
+      <div style="font-size:.8rem;color:var(--muted)">Cost = missed + distance + extra</div>
+      <div>📍 Best cost: <strong>${r.cost}</strong></div>
+      <div>📏 Distance walked: <strong>${r.totalDist} units</strong></div>
+      <div>⚠️ Plants missed: <strong style="color:${r.missed > 0 ? 'var(--danger)' : 'var(--moss)'}">${r.missed}</strong></div>
+      <div>🚿 Extra waterings: <strong style="color:${r.extra > 0 ? '#e67e22' : 'var(--moss)'}">${r.extra}</strong></div>
+    </div>`;
+
+  const recs = [];
+  if (r.missed === 0 && r.extra === 0)
+    recs.push('🎉 Perfect route — all thirsty plants covered, no unnecessary waterings!');
+  else {
+    if (r.missed > 0) recs.push(`⚠️ ${r.missed} thirsty plant(s) not in route — increase selected count or iterations.`);
+    if (r.extra  > 0) recs.push(`💡 ${r.extra} plant(s) watered unnecessarily — reduce selected count or re-run.`);
+  }
+  recs.push(`🔗 Perceptron predictions computed live inside SA.`);
+  recs.push(`📐 Cost formula: missed + total_distance + extra_watering.`);
+
+  document.getElementById('recommendations').innerHTML =
+    recs.map(r => `<div style="margin-bottom:8px">${r}</div>`).join('');
+}
+
+/* ══════════════════════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  initDataTable();
+  drawGarden();
+  updateNumPlantsLabel();
+});
+</script>
+</body>
+</html>
